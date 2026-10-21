@@ -5,8 +5,11 @@ namespace TradingCompany.DAL.Tests;
 
 public sealed class SupplyOrderItemRepositoryTests : RepositoryTestBase
 {
-    [Fact]
-    public void CreateReadUpdateDelete_Works()
+    [Theory]
+    [InlineData(8, 25.50)]
+    [InlineData(0, -25.50)]
+    [InlineData(-8, -25.50)]
+    public void CreateReadUpdateDelete_Works(int quantityOrdered, double unitPrice)
     {
         var managers = new WarehouseManagerRepository(ConnectionFactory);
         var suppliers = new SupplierRepository(ConnectionFactory);
@@ -25,13 +28,15 @@ public sealed class SupplyOrderItemRepositoryTests : RepositoryTestBase
         {
             OrderId = orderId,
             ProductId = productId,
-            QuantityOrdered = 8,
-            UnitPrice = 25.50m
+            QuantityOrdered = quantityOrdered,
+            UnitPrice = (decimal)unitPrice
         });
 
         var created = repository.GetById(id);
         Assert.NotNull(created);
         Assert.Equal(orderId, created.OrderId);
+        Assert.Equal(quantityOrdered, created.QuantityOrdered);
+        Assert.Equal((decimal)unitPrice, created.UnitPrice);
         Assert.Contains(repository.GetByOrderId(orderId), item => item.Id == id);
 
         created.QuantityOrdered = 12;

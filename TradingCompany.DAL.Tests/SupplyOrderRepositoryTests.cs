@@ -5,8 +5,11 @@ namespace TradingCompany.DAL.Tests;
 
 public sealed class SupplyOrderRepositoryTests : RepositoryTestBase
 {
-    [Fact]
-    public void CreateReadUpdateDelete_Works()
+    [Theory]
+    [InlineData("Ordered")]
+    [InlineData("Custom status")]
+    [InlineData("O'Reilly")]
+    public void CreateReadUpdateDelete_Works(string status)
     {
         var managers = new WarehouseManagerRepository(ConnectionFactory);
         var suppliers = new SupplierRepository(ConnectionFactory);
@@ -31,13 +34,16 @@ public sealed class SupplyOrderRepositoryTests : RepositoryTestBase
         Assert.NotNull(created);
         Assert.Equal("Draft", created.Status);
 
-        created.Status = "Ordered";
+        created.Status = status;
         created.Notes = "Updated repository order";
         Assert.True(repository.Update(created));
 
         var updated = repository.GetById(id)!;
-        Assert.Equal("Ordered", updated.Status);
-        Assert.Contains(repository.GetActiveOrders(), order => order.Id == id);
+        Assert.Equal(status, updated.Status);
+        var matchingOrders = repository.GetByStatus(status);
+        Assert.Contains(matchingOrders, order => order.Id == id);
+        Assert.All(matchingOrders, order => Assert.Equal(status, order.Status));
+        Assert.Empty(repository.GetByStatus("Missing status"));
 
         Assert.True(repository.Delete(id));
         Assert.Null(repository.GetById(id));

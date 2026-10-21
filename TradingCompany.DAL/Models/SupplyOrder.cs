@@ -8,9 +8,9 @@ public sealed class SupplyOrder
 
     public int ManagerId { get; set; }
 
-    public string Status { get; set; } = "Draft";
+    public string Status { get; set; } = string.Empty;
 
-    public DateTime OrderDate { get; set; } = DateTime.UtcNow;
+    public DateTime OrderDate { get; set; }
 
     public DateTime? ExpectedDeliveryDate { get; set; }
 

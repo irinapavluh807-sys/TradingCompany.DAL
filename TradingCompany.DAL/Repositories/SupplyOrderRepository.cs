@@ -32,16 +32,17 @@ public sealed class SupplyOrderRepository : SqlServerRepository, ISupplyOrderRep
         return orders;
     }
 
-    public IReadOnlyList<SupplyOrder> GetActiveOrders()
+    public IReadOnlyList<SupplyOrder> GetByStatus(string status)
     {
         using var connection = OpenConnection();
         using var command = connection.CreateCommand();
         command.CommandText = """
             SELECT id, supplier_id, manager_id, status, order_date, expected_delivery_date, notes
             FROM supply_orders
-            WHERE status IN ('Draft', 'Ordered', 'Shipped')
+            WHERE status = @status
             ORDER BY expected_delivery_date, id;
             """;
+        AddParameter(command, "@status", status);
 
         using var reader = command.ExecuteReader();
         var orders = new List<SupplyOrder>();

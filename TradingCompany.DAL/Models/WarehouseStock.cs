@@ -10,5 +10,5 @@ public sealed class WarehouseStock
 
     public int ReservedQuantity { get; set; }
 
-    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime UpdatedAt { get; set; }
 }

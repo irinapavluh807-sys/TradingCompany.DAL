@@ -20,7 +20,5 @@ public sealed class InventoryItem
 
     public int ReservedQuantity { get; set; }
 
-    public int AvailableQuantity => QuantityOnHand - ReservedQuantity;
-
     public DateTime? UpdatedAt { get; set; }
 }

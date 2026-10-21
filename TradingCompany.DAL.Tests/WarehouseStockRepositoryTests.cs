@@ -5,8 +5,11 @@ namespace TradingCompany.DAL.Tests;
 
 public sealed class WarehouseStockRepositoryTests : RepositoryTestBase
 {
-    [Fact]
-    public void CreateReadUpdateDelete_Works()
+    [Theory]
+    [InlineData(25, 2)]
+    [InlineData(-25, -2)]
+    [InlineData(2, 25)]
+    public void CreateReadUpdateDelete_Works(int quantityOnHand, int reservedQuantity)
     {
         var suppliers = new SupplierRepository(ConnectionFactory);
         var products = new ProductRepository(ConnectionFactory);
@@ -20,14 +23,16 @@ public sealed class WarehouseStockRepositoryTests : RepositoryTestBase
         var id = repository.Create(new WarehouseStock
         {
             ProductId = productId,
-            QuantityOnHand = 25,
-            ReservedQuantity = 2,
+            QuantityOnHand = quantityOnHand,
+            ReservedQuantity = reservedQuantity,
             UpdatedAt = DateTime.UtcNow
         });
 
         var created = repository.GetById(id);
         Assert.NotNull(created);
         Assert.Equal(productId, created.ProductId);
+        Assert.Equal(quantityOnHand, created.QuantityOnHand);
+        Assert.Equal(reservedQuantity, created.ReservedQuantity);
         Assert.NotNull(repository.GetByProductId(productId));
 
         created.QuantityOnHand = 35;

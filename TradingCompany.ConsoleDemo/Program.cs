@@ -1,7 +1,8 @@
-using System.Globalization;
 using System.Text;
+using System.Text.Json;
+using Microsoft.Data.SqlClient;
 using TradingCompany.DAL.Data;
-using TradingCompany.DAL.Dtos;
+using TradingCompany.DAL.Interfaces;
 using TradingCompany.DAL.Models;
 using TradingCompany.DAL.Repositories;
 
@@ -19,254 +20,78 @@ var stocks = new WarehouseStockRepository(connectionFactory);
 var orders = new SupplyOrderRepository(connectionFactory);
 var orderItems = new SupplyOrderItemRepository(connectionFactory);
 
-Console.WriteLine("TradingCompany DAL demo");
-Console.WriteLine($"SQL Server connection: {connectionString}");
-Console.WriteLine("Seeded users: manager1 .. manager25");
-
+Console.WriteLine("TradingCompany DAL CRUD demo");
 while (true)
 {
-    var currentManager = Login(managers);
-    if (currentManager is null)
+    Console.WriteLine();
+    Console.WriteLine("1. Read records from all tables");
+    Console.WriteLine("2. Demonstrate Create / Read / Update / Delete for all six entities");
+    Console.WriteLine("0. Exit");
+    Console.Write("Choose: ");
+    var choice = Console.ReadLine();
+    if (choice is null or "0")
     {
         break;
     }
 
-    var isLoggedIn = true;
-    while (isLoggedIn)
+    try
     {
-        Console.WriteLine();
-        Console.WriteLine("Warehouse manager menu");
-        Console.WriteLine("1. Show products and warehouse stock");
-        Console.WriteLine("2. Create a supply order");
-        Console.WriteLine("3. View/edit active supply orders");
-        Console.WriteLine("4. Run automatic CRUD demo for all entities");
-        Console.WriteLine("0. Logout");
-        Console.Write("Choose: ");
-
-        switch (Console.ReadLine())
+        switch (choice)
         {
             case "1":
-                ShowInventory(products);
+                ShowRecords("warehouse_managers", managers);
+                ShowRecords("suppliers", suppliers);
+                ShowRecords("products", products);
+                ShowRecords("warehouse_stocks", stocks);
+                ShowRecords("supply_orders", orders);
+                ShowRecords("supply_order_items", orderItems);
                 break;
             case "2":
-                CreateSupplyOrder(currentManager, suppliers, products, orders, orderItems);
-                break;
-            case "3":
-                EditActiveOrders(orders, orderItems);
-                break;
-            case "4":
                 RunCrudDemo(managers, suppliers, products, stocks, orders, orderItems);
-                break;
-            case "0":
-                isLoggedIn = false;
-                Console.WriteLine("Logged out.");
                 break;
             default:
                 Console.WriteLine("Unknown menu item.");
                 break;
         }
     }
-}
-
-static WarehouseManager? Login(WarehouseManagerRepository managers)
-{
-    while (true)
+    catch (SqlException ex)
     {
-        Console.WriteLine();
-        Console.Write("Login as warehouse manager, or press Enter to exit: ");
-        var username = Console.ReadLine();
-        if (string.IsNullOrWhiteSpace(username))
-        {
-            return null;
-        }
-
-        var manager = managers.GetByUsername(username.Trim());
-        if (manager is not null)
-        {
-            Console.WriteLine($"Welcome, {manager.FullName}.");
-            return manager;
-        }
-
-        Console.WriteLine("Manager was not found. Try manager1, manager2, ..., manager25.");
+        Console.WriteLine($"Database error: {ex.Message}");
     }
 }
 
-static void ShowInventory(ProductRepository products)
+static void ShowRecords<T>(string tableName, ICrudRepository<T> repository)
 {
-    Console.Write("Search term (empty for all): ");
-    var search = Console.ReadLine();
-    var sortBy = ReadInventorySortField();
-
-    Console.Write("Descending sort? y/N: ");
-    var descending = string.Equals(Console.ReadLine(), "y", StringComparison.OrdinalIgnoreCase);
-
-    var items = products.SearchInventory(search, sortBy, descending);
-    Console.WriteLine();
-    Console.WriteLine($"{"ID",3} {"SKU",-10} {"Product",-25} {"Supplier",-22} {"Stock",7} {"Reserved",8} {"Avail",7} {"Price",10}");
-    Console.WriteLine(new string('-', 99));
-
-    foreach (var item in items)
+    var records = repository.GetAll();
+    Console.WriteLine($"{tableName}: {records.Count} record(s)");
+    foreach (var record in records)
     {
-        Console.WriteLine(
-            $"{item.ProductId,3} {item.Sku,-10} {Trim(item.ProductName, 25),-25} {Trim(item.SupplierName, 22),-22} " +
-            $"{item.QuantityOnHand,7} {item.ReservedQuantity,8} {item.AvailableQuantity,7} {item.UnitPrice,10:0.00}");
-    }
-
-    Console.WriteLine($"{items.Count} product(s) shown.");
-}
-
-static void CreateSupplyOrder(
-    WarehouseManager manager,
-    SupplierRepository suppliers,
-    ProductRepository products,
-    SupplyOrderRepository orders,
-    SupplyOrderItemRepository orderItems)
-{
-    Console.WriteLine();
-    Console.WriteLine("Suppliers:");
-    foreach (var supplier in suppliers.GetAll())
-    {
-        Console.WriteLine($"{supplier.Id,3}. {supplier.Name}");
-    }
-
-    var supplierId = ReadRequiredInt("Supplier id: ");
-    var supplierExists = suppliers.GetById(supplierId) is not null;
-    if (!supplierExists)
-    {
-        Console.WriteLine("Supplier was not found.");
-        return;
-    }
-
-    var order = new SupplyOrder
-    {
-        SupplierId = supplierId,
-        ManagerId = manager.Id,
-        Status = "Draft",
-        OrderDate = DateTime.UtcNow,
-        ExpectedDeliveryDate = DateTime.UtcNow.AddDays(7),
-        Notes = "Created from console DAL demo"
-    };
-    order.Id = orders.Create(order);
-
-    Console.WriteLine($"Order #{order.Id} created. Add products for this supplier.");
-    var supplierProducts = products.GetAll().Where(product => product.SupplierId == supplierId).ToList();
-    foreach (var product in supplierProducts)
-    {
-        Console.WriteLine($"{product.Id,3}. {product.Sku,-10} {product.Name,-25} {product.UnitPrice,8:0.00}");
-    }
-
-    while (supplierProducts.Count > 0)
-    {
-        var productId = ReadRequiredInt("Product id (0 to finish): ");
-        if (productId == 0)
-        {
-            break;
-        }
-
-        var product = supplierProducts.FirstOrDefault(item => item.Id == productId);
-        if (product is null)
-        {
-            Console.WriteLine("Choose a product that belongs to the selected supplier.");
-            continue;
-        }
-
-        var quantity = ReadRequiredInt("Quantity: ");
-        if (quantity <= 0)
-        {
-            Console.WriteLine("Quantity must be positive.");
-            continue;
-        }
-
-        try
-        {
-            orderItems.Create(new SupplyOrderItem
-            {
-                OrderId = order.Id,
-                ProductId = product.Id,
-                QuantityOrdered = quantity,
-                UnitPrice = product.UnitPrice
-            });
-            Console.WriteLine("Order item added.");
-        }
-        catch (InvalidOperationException)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Could not add item: {ex.Message}");
-        }
+        Console.WriteLine(JsonSerializer.Serialize(record));
     }
 }
 
-static void EditActiveOrders(SupplyOrderRepository orders, SupplyOrderItemRepository orderItems)
+static void ReadAndUpdate<T>(ICrudRepository<T> repository, int id, Action<T> change) where T : class
 {
-    var activeOrders = orders.GetActiveOrders();
-    Console.WriteLine();
-    Console.WriteLine($"{"ID",3} {"Supplier",8} {"Manager",7} {"Status",-10} {"Expected",-12} Notes");
-    Console.WriteLine(new string('-', 75));
-
-    foreach (var order in activeOrders)
+    var entity = repository.GetById(id)
+        ?? throw new InvalidOperationException($"{typeof(T).Name} #{id} was not found.");
+    Console.WriteLine($"Read {typeof(T).Name}: {JsonSerializer.Serialize(entity)}");
+    change(entity);
+    if (!repository.Update(entity))
     {
-        Console.WriteLine(
-            $"{order.Id,3} {order.SupplierId,8} {order.ManagerId,7} {order.Status,-10} " +
-            $"{order.ExpectedDeliveryDate:yyyy-MM-dd} {order.Notes}");
+        throw new InvalidOperationException($"{typeof(T).Name} #{id} was not updated.");
     }
 
-    if (activeOrders.Count == 0)
+    Console.WriteLine($"Updated {typeof(T).Name}: {JsonSerializer.Serialize(repository.GetById(id))}");
+}
+
+static void DeleteRecord<T>(ICrudRepository<T> repository, int id) where T : class
+{
+    if (!repository.Delete(id) || repository.GetById(id) is not null)
     {
-        Console.WriteLine("There are no active orders.");
-        return;
+        throw new InvalidOperationException($"{typeof(T).Name} #{id} was not deleted.");
     }
 
-    var orderId = ReadRequiredInt("Order id to edit (0 to cancel): ");
-    if (orderId == 0)
-    {
-        return;
-    }
-
-    var selected = orders.GetById(orderId);
-    if (selected is null)
-    {
-        Console.WriteLine("Order was not found.");
-        return;
-    }
-
-    Console.WriteLine("Items:");
-    foreach (var item in orderItems.GetByOrderId(selected.Id))
-    {
-        Console.WriteLine($"  Item #{item.Id}: product {item.ProductId}, qty {item.QuantityOrdered}, price {item.UnitPrice:0.00}");
-    }
-
-    Console.Write("New status (Draft/Ordered/Shipped/Delivered/Cancelled, empty keeps current): ");
-    var status = Console.ReadLine();
-    if (!string.IsNullOrWhiteSpace(status))
-    {
-        selected.Status = status.Trim();
-    }
-
-    Console.Write("New notes (empty keeps current): ");
-    var notes = Console.ReadLine();
-    if (!string.IsNullOrWhiteSpace(notes))
-    {
-        selected.Notes = notes.Trim();
-    }
-
-    Console.Write("Expected delivery date yyyy-MM-dd (empty keeps current): ");
-    var dateText = Console.ReadLine();
-    if (DateTime.TryParseExact(dateText, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var parsedDate))
-    {
-        selected.ExpectedDeliveryDate = parsedDate;
-    }
-
-    try
-    {
-        Console.WriteLine(orders.Update(selected) ? "Order updated." : "Order was not updated.");
-    }
-    catch (Exception ex)
-    {
-        Console.WriteLine($"Could not update order: {ex.Message}");
-    }
+    Console.WriteLine($"Deleted {typeof(T).Name} #{id}; GetById returned null.");
 }
 
 static void RunCrudDemo(
@@ -337,60 +162,19 @@ static void RunCrudDemo(
 
     Console.WriteLine("Created manager, supplier, product, stock row, order and order item.");
 
-    var product = products.GetById(productId)!;
-    product.UnitPrice = 109.50m;
-    products.Update(product);
+    ReadAndUpdate(managers, managerId, entity => entity.FullName = "Updated Demo Manager");
+    ReadAndUpdate(suppliers, supplierId, entity => entity.Address = "Updated demo address");
+    ReadAndUpdate(products, productId, entity => entity.UnitPrice = 109.50m);
+    ReadAndUpdate(stocks, stockId, entity => entity.QuantityOnHand = 60);
+    ReadAndUpdate(orders, orderId, entity => entity.Notes = "Updated CRUD demo order");
+    ReadAndUpdate(orderItems, itemId, entity => entity.QuantityOrdered = 15);
 
-    var stock = stocks.GetById(stockId)!;
-    stock.QuantityOnHand = 60;
-    stocks.Update(stock);
-
-    var order = orders.GetById(orderId)!;
-    order.Status = "Ordered";
-    orders.Update(order);
-
-    Console.WriteLine("Read and updated product, stock and order.");
-
-    orderItems.Delete(itemId);
-    orders.Delete(orderId);
-    stocks.Delete(stockId);
-    products.Delete(productId);
-    suppliers.Delete(supplierId);
-    managers.Delete(managerId);
+    DeleteRecord(orderItems, itemId);
+    DeleteRecord(orders, orderId);
+    DeleteRecord(stocks, stockId);
+    DeleteRecord(products, productId);
+    DeleteRecord(suppliers, supplierId);
+    DeleteRecord(managers, managerId);
 
     Console.WriteLine("Deleted demo records in FK-safe order.");
-}
-
-static InventorySortField ReadInventorySortField()
-{
-    Console.WriteLine("Sort by: 1 - SKU, 2 - Name, 3 - Supplier, 4 - Stock, 5 - Price");
-    Console.Write("Choose sort field: ");
-
-    return Console.ReadLine() switch
-    {
-        "1" => InventorySortField.Sku,
-        "3" => InventorySortField.SupplierName,
-        "4" => InventorySortField.QuantityOnHand,
-        "5" => InventorySortField.UnitPrice,
-        _ => InventorySortField.Name
-    };
-}
-
-static int ReadRequiredInt(string prompt)
-{
-    while (true)
-    {
-        Console.Write(prompt);
-        if (int.TryParse(Console.ReadLine(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
-        {
-            return value;
-        }
-
-        Console.WriteLine("Enter a valid integer.");
-    }
-}
-
-static string Trim(string value, int maxLength)
-{
-    return value.Length <= maxLength ? value : value[..(maxLength - 3)] + "...";
 }

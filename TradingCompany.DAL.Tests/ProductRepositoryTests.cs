@@ -6,8 +6,10 @@ namespace TradingCompany.DAL.Tests;
 
 public sealed class ProductRepositoryTests : RepositoryTestBase
 {
-    [Fact]
-    public void CreateReadUpdateDelete_Works()
+    [Theory]
+    [InlineData(44.40, 9)]
+    [InlineData(-44.40, -9)]
+    public void CreateReadUpdateDelete_Works(double unitPrice, int minimumStockLevel)
     {
         var suppliers = new SupplierRepository(ConnectionFactory);
         var repository = new ProductRepository(ConnectionFactory);
@@ -22,14 +24,16 @@ public sealed class ProductRepositoryTests : RepositoryTestBase
             Sku = $"PRODUCT-{suffix}",
             Name = "Repository Product",
             Description = "Repository test product",
-            UnitPrice = 44.40m,
+            UnitPrice = (decimal)unitPrice,
             UnitOfMeasure = "piece",
-            MinimumStockLevel = 9
+            MinimumStockLevel = minimumStockLevel
         });
 
         var created = repository.GetById(id);
         Assert.NotNull(created);
         Assert.Equal($"PRODUCT-{suffix}", created.Sku);
+        Assert.Equal((decimal)unitPrice, created.UnitPrice);
+        Assert.Equal(minimumStockLevel, created.MinimumStockLevel);
 
         created.UnitPrice = 55.50m;
         created.MinimumStockLevel = 11;
