@@ -7,7 +7,7 @@ BEGIN
         phone NVARCHAR(30) NOT NULL,
         email NVARCHAR(254) NOT NULL,
         address NVARCHAR(250) NOT NULL,
-        is_active BIT NOT NULL,
+        is_active BIT NOT NULL CONSTRAINT DF_suppliers_is_active DEFAULT (1),
         CONSTRAINT PK_suppliers PRIMARY KEY (id),
         CONSTRAINT UQ_suppliers_name UNIQUE (name),
         CONSTRAINT UQ_suppliers_email UNIQUE (email)
@@ -42,6 +42,8 @@ BEGIN
         minimum_stock_level INT NOT NULL,
         CONSTRAINT PK_products PRIMARY KEY (id),
         CONSTRAINT UQ_products_sku UNIQUE (sku),
+        CONSTRAINT CK_products_unit_price CHECK (unit_price >= 0),
+        CONSTRAINT CK_products_minimum_stock_level CHECK (minimum_stock_level >= 0),
         CONSTRAINT FK_products_suppliers FOREIGN KEY (supplier_id)
             REFERENCES dbo.suppliers(id)
             ON UPDATE CASCADE
@@ -58,6 +60,8 @@ BEGIN
         updated_at DATETIME2(0) NOT NULL,
         CONSTRAINT PK_warehouse_stocks PRIMARY KEY (id),
         CONSTRAINT UQ_warehouse_stocks_product_id UNIQUE (product_id),
+        CONSTRAINT CK_warehouse_stocks_quantity CHECK (quantity_on_hand >= 0),
+        CONSTRAINT CK_warehouse_stocks_reserved CHECK (reserved_quantity >= 0 AND reserved_quantity <= quantity_on_hand),
         CONSTRAINT FK_warehouse_stocks_products FOREIGN KEY (product_id)
             REFERENCES dbo.products(id)
             ON UPDATE CASCADE
@@ -76,6 +80,7 @@ BEGIN
         expected_delivery_date DATETIME2(0) NULL,
         notes NVARCHAR(500) NOT NULL CONSTRAINT DF_supply_orders_notes DEFAULT (N''),
         CONSTRAINT PK_supply_orders PRIMARY KEY (id),
+        CONSTRAINT CK_supply_orders_status CHECK (status IN (N'Draft', N'Ordered', N'Shipped', N'Delivered', N'Cancelled')),
         CONSTRAINT FK_supply_orders_suppliers FOREIGN KEY (supplier_id)
             REFERENCES dbo.suppliers(id)
             ON UPDATE CASCADE,
@@ -95,6 +100,8 @@ BEGIN
         unit_price DECIMAL(12, 2) NOT NULL,
         CONSTRAINT PK_supply_order_items PRIMARY KEY (id),
         CONSTRAINT UQ_supply_order_items_order_product UNIQUE (order_id, product_id),
+        CONSTRAINT CK_supply_order_items_quantity CHECK (quantity_ordered > 0),
+        CONSTRAINT CK_supply_order_items_unit_price CHECK (unit_price >= 0),
         CONSTRAINT FK_supply_order_items_supply_orders FOREIGN KEY (order_id)
             REFERENCES dbo.supply_orders(id)
             ON UPDATE CASCADE
@@ -105,28 +112,3 @@ BEGIN
             ON DELETE NO ACTION
     );
 END;
-
--- Remove business rules from databases created by earlier versions.
-IF OBJECT_ID(N'dbo.CK_products_unit_price', N'C') IS NOT NULL
-    ALTER TABLE dbo.products DROP CONSTRAINT CK_products_unit_price;
-
-IF OBJECT_ID(N'dbo.CK_products_minimum_stock_level', N'C') IS NOT NULL
-    ALTER TABLE dbo.products DROP CONSTRAINT CK_products_minimum_stock_level;
-
-IF OBJECT_ID(N'dbo.CK_warehouse_stocks_quantity', N'C') IS NOT NULL
-    ALTER TABLE dbo.warehouse_stocks DROP CONSTRAINT CK_warehouse_stocks_quantity;
-
-IF OBJECT_ID(N'dbo.CK_warehouse_stocks_reserved', N'C') IS NOT NULL
-    ALTER TABLE dbo.warehouse_stocks DROP CONSTRAINT CK_warehouse_stocks_reserved;
-
-IF OBJECT_ID(N'dbo.CK_supply_orders_status', N'C') IS NOT NULL
-    ALTER TABLE dbo.supply_orders DROP CONSTRAINT CK_supply_orders_status;
-
-IF OBJECT_ID(N'dbo.CK_supply_order_items_quantity', N'C') IS NOT NULL
-    ALTER TABLE dbo.supply_order_items DROP CONSTRAINT CK_supply_order_items_quantity;
-
-IF OBJECT_ID(N'dbo.CK_supply_order_items_unit_price', N'C') IS NOT NULL
-    ALTER TABLE dbo.supply_order_items DROP CONSTRAINT CK_supply_order_items_unit_price;
-
-IF OBJECT_ID(N'dbo.DF_suppliers_is_active', N'D') IS NOT NULL
-    ALTER TABLE dbo.suppliers DROP CONSTRAINT DF_suppliers_is_active;

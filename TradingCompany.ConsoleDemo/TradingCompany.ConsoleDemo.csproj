@@ -1,7 +1,8 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\TradingCompany.DAL\TradingCompany.DAL.csproj" />
+    <ProjectReference Include="..\TradingCompany.DTO\TradingCompany.DTO.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

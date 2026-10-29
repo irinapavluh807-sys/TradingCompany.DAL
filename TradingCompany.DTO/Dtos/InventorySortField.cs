@@ -1,4 +1,4 @@
-namespace TradingCompany.DAL.Dtos;
+namespace TradingCompany.DTO.Dtos;
 
 public enum InventorySortField
 {

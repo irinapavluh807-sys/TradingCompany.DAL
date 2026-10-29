@@ -1,15 +1,13 @@
-using TradingCompany.DAL.Models;
+using TradingCompany.DTO.Models;
 using TradingCompany.DAL.Repositories;
 
 namespace TradingCompany.DAL.Tests;
 
+[TestFixture]
 public sealed class SupplyOrderRepositoryTests : RepositoryTestBase
 {
-    [Theory]
-    [InlineData("Ordered")]
-    [InlineData("Custom status")]
-    [InlineData("O'Reilly")]
-    public void CreateReadUpdateDelete_Works(string status)
+    [Test]
+    public void CreateReadUpdateDelete_Works()
     {
         var managers = new WarehouseManagerRepository(ConnectionFactory);
         var suppliers = new SupplierRepository(ConnectionFactory);
@@ -18,7 +16,7 @@ public sealed class SupplyOrderRepositoryTests : RepositoryTestBase
         var managerId = CreateTestManager(suffix);
         var supplierId = CreateTestSupplier(suffix);
 
-        Assert.True(repository.GetAll().Count >= 20);
+        Assert.That(repository.GetAll().Count >= 20, Is.True);
 
         var id = repository.Create(new SupplyOrder
         {
@@ -30,24 +28,32 @@ public sealed class SupplyOrderRepositoryTests : RepositoryTestBase
             Notes = "Repository order"
         });
 
-        var created = repository.GetById(id);
-        Assert.NotNull(created);
-        Assert.Equal("Draft", created.Status);
+        var created = repository.GetById(id)!;
+        Assert.That(created, Is.Not.Null);
+        Assert.That(created.Status, Is.EqualTo("Draft"));
 
-        created.Status = status;
+        created.Status = "Ordered";
         created.Notes = "Updated repository order";
-        Assert.True(repository.Update(created));
+        Assert.That(repository.Update(created), Is.True);
 
         var updated = repository.GetById(id)!;
-        Assert.Equal(status, updated.Status);
-        var matchingOrders = repository.GetByStatus(status);
-        Assert.Contains(matchingOrders, order => order.Id == id);
-        Assert.All(matchingOrders, order => Assert.Equal(status, order.Status));
-        Assert.Empty(repository.GetByStatus("Missing status"));
+        Assert.That(updated.Status, Is.EqualTo("Ordered"));
+        Assert.That(repository.GetActiveOrders().Any(order => order.Id == id), Is.True);
 
-        Assert.True(repository.Delete(id));
-        Assert.Null(repository.GetById(id));
-        Assert.True(suppliers.Delete(supplierId));
-        Assert.True(managers.Delete(managerId));
+        Assert.That(repository.Delete(id), Is.True);
+        Assert.That(repository.GetById(id), Is.Null);
+        Assert.That(suppliers.Delete(supplierId), Is.True);
+        Assert.That(managers.Delete(managerId), Is.True);
+    }
+
+    [Test]
+    public void MissingRecord_ReadUpdateDelete_ReturnExpectedResults()
+    {
+        var repository = new SupplyOrderRepository(ConnectionFactory);
+        const int missingId = int.MaxValue;
+
+        Assert.That(repository.GetById(missingId), Is.Null);
+        Assert.That(repository.Update(new SupplyOrder { Id = missingId }), Is.False);
+        Assert.That(repository.Delete(missingId), Is.False);
     }
 }

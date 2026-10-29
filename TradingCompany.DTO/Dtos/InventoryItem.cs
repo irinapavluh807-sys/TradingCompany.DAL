@@ -1,4 +1,4 @@
-namespace TradingCompany.DAL.Dtos;
+namespace TradingCompany.DTO.Dtos;
 
 public sealed class InventoryItem
 {
@@ -19,6 +19,8 @@ public sealed class InventoryItem
     public int QuantityOnHand { get; set; }
 
     public int ReservedQuantity { get; set; }
+
+    public int AvailableQuantity => QuantityOnHand - ReservedQuantity;
 
     public DateTime? UpdatedAt { get; set; }
 }

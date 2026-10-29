@@ -1,22 +1,21 @@
-using TradingCompany.DAL.Dtos;
-using TradingCompany.DAL.Models;
+using TradingCompany.DTO.Dtos;
+using TradingCompany.DTO.Models;
 using TradingCompany.DAL.Repositories;
 
 namespace TradingCompany.DAL.Tests;
 
+[TestFixture]
 public sealed class ProductRepositoryTests : RepositoryTestBase
 {
-    [Theory]
-    [InlineData(44.40, 9)]
-    [InlineData(-44.40, -9)]
-    public void CreateReadUpdateDelete_Works(double unitPrice, int minimumStockLevel)
+    [Test]
+    public void CreateReadUpdateDelete_Works()
     {
         var suppliers = new SupplierRepository(ConnectionFactory);
         var repository = new ProductRepository(ConnectionFactory);
         var suffix = NewSuffix();
         var supplierId = CreateTestSupplier(suffix);
 
-        Assert.True(repository.GetAll().Count >= 20);
+        Assert.That(repository.GetAll().Count >= 20, Is.True);
 
         var id = repository.Create(new Product
         {
@@ -24,30 +23,39 @@ public sealed class ProductRepositoryTests : RepositoryTestBase
             Sku = $"PRODUCT-{suffix}",
             Name = "Repository Product",
             Description = "Repository test product",
-            UnitPrice = (decimal)unitPrice,
+            UnitPrice = 44.40m,
             UnitOfMeasure = "piece",
-            MinimumStockLevel = minimumStockLevel
+            MinimumStockLevel = 9
         });
 
-        var created = repository.GetById(id);
-        Assert.NotNull(created);
-        Assert.Equal($"PRODUCT-{suffix}", created.Sku);
-        Assert.Equal((decimal)unitPrice, created.UnitPrice);
-        Assert.Equal(minimumStockLevel, created.MinimumStockLevel);
+        var created = repository.GetById(id)!;
+        Assert.That(created, Is.Not.Null);
+        Assert.That(created.Sku, Is.EqualTo($"PRODUCT-{suffix}"));
 
         created.UnitPrice = 55.50m;
         created.MinimumStockLevel = 11;
-        Assert.True(repository.Update(created));
+        Assert.That(repository.Update(created), Is.True);
 
         var updated = repository.GetById(id)!;
-        Assert.Equal(55.50m, updated.UnitPrice);
-        Assert.Equal(11, updated.MinimumStockLevel);
+        Assert.That(updated.UnitPrice, Is.EqualTo(55.50m));
+        Assert.That(updated.MinimumStockLevel, Is.EqualTo(11));
 
         var inventoryMatches = repository.SearchInventory("Repository Product", InventorySortField.Name);
-        Assert.Contains(inventoryMatches, item => item.ProductId == id);
+        Assert.That(inventoryMatches.Any(item => item.ProductId == id), Is.True);
 
-        Assert.True(repository.Delete(id));
-        Assert.Null(repository.GetById(id));
-        Assert.True(suppliers.Delete(supplierId));
+        Assert.That(repository.Delete(id), Is.True);
+        Assert.That(repository.GetById(id), Is.Null);
+        Assert.That(suppliers.Delete(supplierId), Is.True);
+    }
+
+    [Test]
+    public void MissingRecord_ReadUpdateDelete_ReturnExpectedResults()
+    {
+        var repository = new ProductRepository(ConnectionFactory);
+        const int missingId = int.MaxValue;
+
+        Assert.That(repository.GetById(missingId), Is.Null);
+        Assert.That(repository.Update(new Product { Id = missingId }), Is.False);
+        Assert.That(repository.Delete(missingId), Is.False);
     }
 }

@@ -1,4 +1,4 @@
-namespace TradingCompany.DAL.Models;
+namespace TradingCompany.DTO.Models;
 
 public sealed class SupplyOrderItem
 {

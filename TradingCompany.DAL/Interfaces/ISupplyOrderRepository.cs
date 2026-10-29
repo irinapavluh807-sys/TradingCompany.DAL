@@ -1,8 +1,8 @@
-using TradingCompany.DAL.Models;
+using TradingCompany.DTO.Models;
 
 namespace TradingCompany.DAL.Interfaces;
 
 public interface ISupplyOrderRepository : ICrudRepository<SupplyOrder>
 {
-    IReadOnlyList<SupplyOrder> GetByStatus(string status);
+    IReadOnlyList<SupplyOrder> GetActiveOrders();
 }

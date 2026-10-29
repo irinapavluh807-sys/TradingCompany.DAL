@@ -1,7 +1,7 @@
 using Microsoft.Data.SqlClient;
 using TradingCompany.DAL.Data;
 using TradingCompany.DAL.Interfaces;
-using TradingCompany.DAL.Models;
+using TradingCompany.DTO.Models;
 
 namespace TradingCompany.DAL.Repositories;
 

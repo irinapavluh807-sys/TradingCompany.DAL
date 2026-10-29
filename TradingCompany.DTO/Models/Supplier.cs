@@ -1,4 +1,4 @@
-namespace TradingCompany.DAL.Models;
+namespace TradingCompany.DTO.Models;
 
 public sealed class Supplier
 {
@@ -14,5 +14,5 @@ public sealed class Supplier
 
     public string Address { get; set; } = string.Empty;
 
-    public bool IsActive { get; set; }
+    public bool IsActive { get; set; } = true;
 }

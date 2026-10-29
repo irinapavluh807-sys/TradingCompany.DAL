@@ -1,5 +1,5 @@
-using TradingCompany.DAL.Dtos;
-using TradingCompany.DAL.Models;
+using TradingCompany.DTO.Dtos;
+using TradingCompany.DTO.Models;
 
 namespace TradingCompany.DAL.Interfaces;
 

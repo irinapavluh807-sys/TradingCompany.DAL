@@ -1,4 +1,4 @@
-namespace TradingCompany.DAL.Models;
+namespace TradingCompany.DTO.Models;
 
 public sealed class WarehouseStock
 {
@@ -10,5 +10,5 @@ public sealed class WarehouseStock
 
     public int ReservedQuantity { get; set; }
 
-    public DateTime UpdatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 }

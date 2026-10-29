@@ -1,16 +1,17 @@
 using Microsoft.Data.SqlClient;
 using TradingCompany.DAL.Data;
-using TradingCompany.DAL.Models;
+using TradingCompany.DTO.Models;
 using TradingCompany.DAL.Repositories;
 
 namespace TradingCompany.DAL.Tests;
 
-public abstract class RepositoryTestBase : IDisposable
+public abstract class RepositoryTestBase
 {
-    private readonly string _databaseName;
-    private readonly string _masterConnectionString;
+    private string _databaseName = string.Empty;
+    private string _masterConnectionString = string.Empty;
 
-    protected RepositoryTestBase()
+    [SetUp]
+    public void SetUpDatabase()
     {
         _databaseName = $"TradingCompanyDalTests_{Guid.NewGuid():N}";
         var baseConnectionString = Environment.GetEnvironmentVariable("TRADING_COMPANY_TEST_SQLSERVER")
@@ -33,10 +34,16 @@ public abstract class RepositoryTestBase : IDisposable
         new DatabaseInitializer(ConnectionFactory).Initialize();
     }
 
-    protected SqlServerConnectionFactory ConnectionFactory { get; }
+    protected SqlServerConnectionFactory ConnectionFactory { get; private set; } = null!;
 
-    public void Dispose()
+    [TearDown]
+    public void TearDownDatabase()
     {
+        if (string.IsNullOrEmpty(_masterConnectionString))
+        {
+            return;
+        }
+
         SqlConnection.ClearAllPools();
 
         using var connection = new SqlConnection(_masterConnectionString);

@@ -1,4 +1,4 @@
-namespace TradingCompany.DAL.Models;
+namespace TradingCompany.DTO.Models;
 
 public sealed class WarehouseManager
 {
@@ -12,5 +12,5 @@ public sealed class WarehouseManager
 
     public string Email { get; set; } = string.Empty;
 
-    public DateTime CreatedAt { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

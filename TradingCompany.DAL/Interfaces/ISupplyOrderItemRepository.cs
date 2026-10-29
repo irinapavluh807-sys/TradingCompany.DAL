@@ -1,4 +1,4 @@
-using TradingCompany.DAL.Models;
+using TradingCompany.DTO.Models;
 
 namespace TradingCompany.DAL.Interfaces;
 

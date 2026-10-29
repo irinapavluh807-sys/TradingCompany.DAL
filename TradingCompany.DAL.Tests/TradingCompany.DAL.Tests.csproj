@@ -12,16 +12,18 @@
   <ItemGroup>
     <PackageReference Include="coverlet.collector" Version="6.0.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
-    <PackageReference Include="xunit" Version="2.5.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="2.5.3" />
+    <PackageReference Include="NUnit" Version="4.3.2" />
+    <PackageReference Include="NUnit3TestAdapter" Version="5.0.0" />
   </ItemGroup>
 
   <ItemGroup>
-    <Using Include="Xunit" />
+    <Using Include="NUnit.Framework" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\TradingCompany.DAL\TradingCompany.DAL.csproj" />
+    <ProjectReference Include="..\TradingCompany.DTO\TradingCompany.DTO.csproj" />
   </ItemGroup>
 
-</Project>
+  <ItemGroup><ProjectReference Include="..\TradingCompany.BL\TradingCompany.BL.csproj" /><ProjectReference Include="..\TradingCompany.ViewModels\TradingCompany.ViewModels.csproj" /></ItemGroup>
+<ItemGroup><ProjectReference Include="..\TradingCompany.ConsoleDemo\TradingCompany.ConsoleDemo.csproj" ReferenceOutputAssembly="false" /></ItemGroup></Project>

@@ -1,4 +1,4 @@
-namespace TradingCompany.DAL.Models;
+namespace TradingCompany.DTO.Models;
 
 public sealed class SupplyOrder
 {
@@ -8,9 +8,9 @@ public sealed class SupplyOrder
 
     public int ManagerId { get; set; }
 
-    public string Status { get; set; } = string.Empty;
+    public string Status { get; set; } = "Draft";
 
-    public DateTime OrderDate { get; set; }
+    public DateTime OrderDate { get; set; } = DateTime.UtcNow;
 
     public DateTime? ExpectedDeliveryDate { get; set; }
 

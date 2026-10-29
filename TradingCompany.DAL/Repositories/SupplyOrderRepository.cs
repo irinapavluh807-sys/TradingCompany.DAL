@@ -1,7 +1,7 @@
 using Microsoft.Data.SqlClient;
 using TradingCompany.DAL.Data;
 using TradingCompany.DAL.Interfaces;
-using TradingCompany.DAL.Models;
+using TradingCompany.DTO.Models;
 
 namespace TradingCompany.DAL.Repositories;
 
@@ -32,17 +32,16 @@ public sealed class SupplyOrderRepository : SqlServerRepository, ISupplyOrderRep
         return orders;
     }
 
-    public IReadOnlyList<SupplyOrder> GetByStatus(string status)
+    public IReadOnlyList<SupplyOrder> GetActiveOrders()
     {
         using var connection = OpenConnection();
         using var command = connection.CreateCommand();
         command.CommandText = """
             SELECT id, supplier_id, manager_id, status, order_date, expected_delivery_date, notes
             FROM supply_orders
-            WHERE status = @status
+            WHERE status IN ('Draft', 'Ordered', 'Shipped')
             ORDER BY expected_delivery_date, id;
             """;
-        AddParameter(command, "@status", status);
 
         using var reader = command.ExecuteReader();
         var orders = new List<SupplyOrder>();
