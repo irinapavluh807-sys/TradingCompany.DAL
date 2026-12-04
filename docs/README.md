@@ -39,3 +39,5 @@ Tests use NUnit (`[TestFixture]`, `[Test]`, `Assert.That`) and NUnit3TestAdapter
 By default tests use `(localdb)\MSSQLLocalDB`. If that instance is stopped, start it with `sqllocaldb start MSSQLLocalDB`. To use another SQL Server, set `TRADING_COMPANY_TEST_SQLSERVER`; tests replace its database name with a unique test database name, so the account needs permission to create and drop databases.
 
 The WPF application and its architecture, demo credentials, requirements mapping and verification are documented in [WPF_PART2_UA.md](WPF_PART2_UA.md).
+
+The ASP.NET Core MVC application, IW3 requirements mapping and launch instructions are in [MVC_PART3_UA.md](MVC_PART3_UA.md).

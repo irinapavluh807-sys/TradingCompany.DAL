@@ -112,3 +112,19 @@ BEGIN
             ON DELETE NO ACTION
     );
 END;
+
+IF OBJECT_ID(N'dbo.web_accounts', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.web_accounts (
+        id INT IDENTITY(1,1) PRIMARY KEY,
+        login NVARCHAR(60) NOT NULL UNIQUE,
+        full_name NVARCHAR(150) NOT NULL,
+        email NVARCHAR(254) NOT NULL UNIQUE,
+        password_hash NVARCHAR(255) NOT NULL,
+        role NVARCHAR(30) NOT NULL CHECK (role IN (N'Viewer', N'WarehouseManager')),
+        manager_id INT NULL REFERENCES dbo.warehouse_managers(id),
+        security_stamp NVARCHAR(32) NOT NULL,
+        CONSTRAINT CK_web_accounts_role CHECK ((role = N'WarehouseManager' AND manager_id IS NOT NULL) OR (role = N'Viewer' AND manager_id IS NULL))
+    );
+    CREATE UNIQUE INDEX UX_web_accounts_manager ON dbo.web_accounts(manager_id) WHERE manager_id IS NOT NULL;
+END;

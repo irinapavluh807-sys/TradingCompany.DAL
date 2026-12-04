@@ -9,9 +9,9 @@
                 </StackPanel>
             </DockPanel>
         </Border>
-        <StackPanel DockPanel.Dock="Bottom">
+        <StackPanel DockPanel.Dock="Top">
             <ProgressBar Height="4" IsIndeterminate="True" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
-            <TextBlock Text="{Binding Message}" Foreground="#B45309" TextWrapping="Wrap" Margin="8" MinHeight="24" />
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource NotificationTemplate}" />
         </StackPanel>
         <TabControl Margin="0,14,0,0" IsEnabled="{Binding CanEdit}">
             <TabItem Header="Залишки та пошук">
@@ -39,68 +39,33 @@
                 </DockPanel>
             </TabItem>
             <TabItem Header="Замовлення постачальникам">
-                <Grid Margin="8">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="440" />
-                    </Grid.ColumnDefinitions>
-                    <DockPanel>
-                        <WrapPanel DockPanel.Dock="Top">
-                            <CheckBox Content="Лише активні" IsChecked="{Binding ActiveOnly}" VerticalAlignment="Center" Margin="8" />
-                            <Button Content="Оновити" Command="{Binding LoadCommand}" />
-                            <Button Content="Відкрити" Command="{Binding EditOrderCommand}" />
+                <DockPanel Margin="10">
+                    <StackPanel DockPanel.Dock="Top">
+                        <WrapPanel>
+                            <Button Content="Нове замовлення з товарами" Command="{Binding NewOrderCommand}" />
+                            <Button Content="Деталі / редагування" Command="{Binding ViewOrderCommand}" />
+                            <Button Content="Змінити статус" Command="{Binding ChangeStatusCommand}" />
                             <Button Content="Видалити чернетку" Command="{Binding DeleteOrderCommand}" />
+                            <Button Content="Оновити" Command="{Binding LoadCommand}" />
+                            <CheckBox Content="Лише активні" IsChecked="{Binding ActiveOnly}" Command="{Binding LoadCommand}" VerticalAlignment="Center" Margin="12" />
                         </WrapPanel>
-                        <DataGrid ItemsSource="{Binding Orders}" SelectedItem="{Binding SelectedOrder}">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="№" Binding="{Binding Id}" />
-                                <DataGridTextColumn Header="Постачальник №" Binding="{Binding SupplierId}" />
-                                <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="*" />
-                                <DataGridTextColumn Header="Створено" Binding="{Binding OrderDate, StringFormat=dd.MM.yyyy}" />
-                                <DataGridTextColumn Header="Доставка" Binding="{Binding ExpectedDeliveryDate, StringFormat=dd.MM.yyyy}" />
-                            </DataGrid.Columns>
-                        </DataGrid>
-                    </DockPanel>
-                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
-                        <StackPanel>
-                            <Button Content="Нове замовлення" Command="{Binding NewOrderCommand}" />
-                            <GroupBox Header="Замовлення">
-                                <StackPanel DataContext="{Binding Editor}">
-                                    <TextBlock Text="{Binding Id, StringFormat=Замовлення №{0}}" FontWeight="Bold" />
-                                    <TextBlock Text="Постачальник" Margin="4,12,0,0" />
-                                    <ComboBox ItemsSource="{Binding DataContext.Suppliers, RelativeSource={RelativeSource AncestorType=Window}}" SelectedItem="{Binding Supplier}" ItemTemplate="{StaticResource NamedEntityTemplate}" IsEnabled="{Binding IsNew}" />
-                                    <TextBlock Text="Очікувана доставка (дд.мм.рррр)" Margin="4,12,0,0" />
-                                    <TextBox Text="{Binding ExpectedDateText, UpdateSourceTrigger=PropertyChanged}" ToolTip="Формат: дд.мм.рррр" />
-                                    <TextBlock Text="Статус" Margin="4,12,0,0" />
-                                    <ComboBox ItemsSource="{x:Static vm:OrderEditorViewModel.Statuses}" SelectedItem="{Binding Status}" IsEnabled="{Binding CanChangeStatus}" />
-                                    <TextBlock Text="Примітки (до 500 символів)" Margin="4,12,0,0" />
-                                    <TextBox Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" Height="65" TextWrapping="Wrap" />
-                                    <Button Content="Зберегти замовлення" Command="{Binding DataContext.SaveCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
-                                </StackPanel>
-                            </GroupBox>
-                            <GroupBox Header="Позиції замовлення">
-                                <StackPanel>
-                                    <DataGrid ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}" Height="150">
-                                        <DataGrid.Columns>
-                                            <DataGridTextColumn Header="Товар №" Binding="{Binding ProductId}" Width="*" />
-                                            <DataGridTextColumn Header="Кількість" Binding="{Binding QuantityOrdered}" />
-                                            <DataGridTextColumn Header="Ціна" Binding="{Binding UnitPrice, StringFormat=N2}" />
-                                        </DataGrid.Columns>
-                                    </DataGrid>
-                                    <StackPanel DataContext="{Binding ItemEditor}">
-                                        <ComboBox ItemsSource="{Binding DataContext.Products, RelativeSource={RelativeSource AncestorType=Window}}" SelectedItem="{Binding Product}" ItemTemplate="{StaticResource NamedEntityTemplate}" />
-                                        <TextBlock Text="Кількість" />
-                                        <TextBox Text="{Binding Quantity, UpdateSourceTrigger=PropertyChanged}" />
-                                    </StackPanel>
-                                    <WrapPanel>
-                                        <Button Content="Додати позицію" Command="{Binding AddItemCommand}" />
-                                        <Button Content="Видалити позицію" Command="{Binding RemoveItemCommand}" />
-                                    </WrapPanel>
-                                </StackPanel>
-                            </GroupBox>
-                        </StackPanel>
-                    </ScrollViewer>
-                </Grid>
+                        <TextBlock Text="Оберіть замовлення та натисніть «Деталі» або двічі клацніть рядок, щоб відкрити його склад і суму." Margin="8,8,8,12" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <DataGrid ItemsSource="{Binding OrderSummaries}" SelectedItem="{Binding SelectedSummary}">
+                        <DataGrid.InputBindings>
+                            <MouseBinding MouseAction="LeftDoubleClick" Command="{Binding ViewOrderCommand}" />
+                            <KeyBinding Key="Enter" Command="{Binding ViewOrderCommand}" />
+                        </DataGrid.InputBindings>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="№ замовлення" Binding="{Binding Id}" Width="130" />
+                            <DataGridTextColumn Header="Постачальник" Binding="{Binding SupplierName}" Width="240" />
+                            <DataGridTextColumn Header="Статус" Binding="{Binding StatusName}" Width="150" />
+                            <DataGridTextColumn Header="Створено" Binding="{Binding OrderDate, StringFormat=dd.MM.yyyy}" Width="140" />
+                            <DataGridTextColumn Header="Очікувана доставка" Binding="{Binding ExpectedDeliveryDate, StringFormat=dd.MM.yyyy}" Width="180" />
+                            <DataGridTextColumn Header="Примітки" Binding="{Binding Notes}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
             </TabItem>
         </TabControl>
     </DockPanel>

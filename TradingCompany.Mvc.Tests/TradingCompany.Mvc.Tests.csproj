@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><IsTestProject>true</IsTestProject><IsPackable>false</IsPackable></PropertyGroup>
+  <ItemGroup><PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0"/><PackageReference Include="NUnit" Version="4.3.2"/><PackageReference Include="NUnit3TestAdapter" Version="5.0.0"/><PackageReference Include="Moq" Version="4.20.72"/><PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="8.0.22"/></ItemGroup>
+  <ItemGroup><Using Include="NUnit.Framework"/><ProjectReference Include="..\TradingCompany.Mvc\TradingCompany.Mvc.csproj"/><Compile Include="..\TradingCompany.DAL.Tests\RepositoryTestBase.cs" Link="RepositoryTestBase.cs"/></ItemGroup>
+</Project>

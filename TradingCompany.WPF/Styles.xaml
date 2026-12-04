@@ -3,6 +3,30 @@
         <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
     </DataTemplate>
     <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    <DataTemplate x:Key="NotificationTemplate">
+        <Border Padding="14" CornerRadius="8" Margin="4,10" Visibility="{Binding HasMessage, Converter={StaticResource BoolToVisibility}}" AutomationProperties.AutomationId="UserNotification">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Background" Value="#ECFDF5" />
+                    <Setter Property="BorderBrush" Value="#15803D" />
+                    <Setter Property="BorderThickness" Value="1" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsError}" Value="True">
+                            <Setter Property="Background" Value="#FEF2F2" />
+                            <Setter Property="BorderBrush" Value="#DC2626" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Закрити" Command="{Binding DismissMessageCommand}" VerticalAlignment="Top" Padding="10,5" Margin="10,0,0,0" />
+                <StackPanel>
+                    <TextBlock Text="{Binding MessageTitle}" FontWeight="Bold" Foreground="#172033" />
+                    <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Foreground="#172033" Margin="0,5,0,0" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </DataTemplate>
     <SolidColorBrush x:Key="Accent" Color="#2563EB" />
     <Style TargetType="Window">
         <Setter Property="Background" Value="#F1F5F9" />

@@ -1,0 +1,6 @@
+@model List<ProductDisplayModel>
+@{ViewData["Title"]=T["Catalog"];}
+<div class="page-heading"><div><div class="eyebrow">TRADING COMPANY</div><h1>@T["Catalog"]</h1></div></div>
+<form method="get" class="toolbar"><input name="search" value="@ViewData["Search"]" maxlength="150" placeholder="@T["SearchProducts"]" aria-label="@T["Search"]" /><button class="btn btn-primary">@T["Search"]</button></form><div asp-validation-summary="All" class="validation-summary"></div>
+<div class="product-grid">@foreach(var product in Model){<article class="panel product"><span class="eyebrow">@product.Sku</span><h2>@product.Name</h2><p>@product.Description</p><div class="product-bottom"><strong>@product.UnitPrice.ToString("N2") @T["Currency"] / @product.UnitOfMeasure</strong><a asp-action="Details" asp-route-id="@product.Id">@T["Details"]</a></div></article>}</div>
+@if(Model.Count==0){<p>@T["NoResults"]</p>}

@@ -1,0 +1,17 @@
+@model OrderEditModel
+<div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+<div class="form-grid"><div class="field"><label asp-for="SupplierId"></label>
+@if(Model.Id==0){<select asp-for="SupplierId" asp-items="Model.Suppliers" data-products-url="@Url.Action("Products","Orders")"><option value="">@T["Choose"]</option></select>}
+else{<input asp-for="SupplierId" type="hidden" /><p class="read-field">@Model.Suppliers.FirstOrDefault(s=>s.Value==Model.SupplierId?.ToString())?.Text</p>}
+<span asp-validation-for="SupplierId"></span></div><div class="field"><label asp-for="ExpectedDate"></label><input asp-for="ExpectedDate" type="date" /><span asp-validation-for="ExpectedDate"></span></div></div>
+<div class="field"><label asp-for="Notes"></label><textarea asp-for="Notes" rows="2"></textarea><span asp-validation-for="Notes"></span></div>
+<h2>@T["OrderProducts"]</h2><p class="muted">@T[Model.CanEditLines?"CartHint":"LockedCartHint"]</p><span asp-validation-for="Lines"></span>
+<div class="table-wrap"><table id="order-cart" data-editable="@Model.CanEditLines.ToString().ToLowerInvariant()"><thead><tr><th>@T["Product"]</th><th>@T["Quantity"]</th><th>@T["Actions"]</th></tr></thead><tbody>
+@for(var i=0;i<Model.Lines.Count;i++){<tr class="cart-line"><td>
+@if(Model.CanEditLines){<select asp-for="Lines[i].ProductId" class="product-select"><option value="">@T["Choose"]</option>@foreach(var product in Model.Products){<option value="@product.Id" data-price="@product.UnitPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)">@product.Sku · @product.Name (@product.UnitPrice.ToString("N2"))</option>}</select>}
+else{<input asp-for="Lines[i].ProductId" type="hidden" /><span>@Model.Products.FirstOrDefault(p=>p.Id==Model.Lines[i].ProductId)?.Name</span>}
+<span asp-validation-for="Lines[i].ProductId"></span></td><td><input asp-for="Lines[i].Quantity" readonly="@(!Model.CanEditLines)" class="quantity-input" /><span asp-validation-for="Lines[i].Quantity"></span></td><td>@if(Model.CanEditLines){<button type="button" class="btn btn-outline-danger remove-line">@T["Remove"]</button>}</td></tr>}
+</tbody></table></div>
+@if(Model.CanEditLines){<button type="button" id="add-line" class="btn btn-outline-primary">@T["AddProduct"]</button>}
+<p id="cart-total" class="total" data-label="@T["GrandTotal"]" data-currency="@T["Currency"]"></p>
+<div class="actions mt-4"><button class="btn btn-primary">@T["SaveOrder"]</button><a class="btn btn-outline-primary" asp-action="Index">@T["Cancel"]</a></div>

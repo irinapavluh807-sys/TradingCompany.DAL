@@ -1,0 +1,4 @@
+@model StatusModel
+@{ViewData["Title"]=T["ChangeStatus"];}
+<section class="panel account"><h1>@T["ChangeStatus"] #@Model.Id</h1><p>@T["CurrentStatus"]: <strong>@T[Model.CurrentStatus]</strong></p><p class="muted">@T["FinalStatusHint"]</p><form asp-action="ChangeStatus" asp-route-id="@Model.Id" method="post"><div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div><div class="field"><label asp-for="Status"></label><select asp-for="Status" asp-items="Model.Options"><option value="">@T["Choose"]</option></select><span asp-validation-for="Status"></span></div><div class="actions"><button class="btn btn-primary">@T["Save"]</button><a class="btn btn-outline-primary" asp-action="Details" asp-route-id="@Model.Id">@T["Cancel"]</a></div></form></section>
+@section Scripts{<partial name="_ValidationScriptsPartial" />}

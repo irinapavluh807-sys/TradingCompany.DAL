@@ -7,9 +7,22 @@ namespace TradingCompany.DAL.Repositories;
 
 public sealed class SupplyOrderRepository : SqlServerRepository, ISupplyOrderRepository
 {
+    private readonly SqlServerConnectionFactory factory;
     public SupplyOrderRepository(SqlServerConnectionFactory connectionFactory)
         : base(connectionFactory)
     {
+        factory = connectionFactory;
+    }
+
+    public async Task<SupplyOrder?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
+    {
+        await using var connection = factory.CreateConnection();
+        await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = "SELECT id,supplier_id,manager_id,status,order_date,expected_delivery_date,notes FROM dbo.supply_orders WHERE id=@id";
+        command.Parameters.AddWithValue("@id", id);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        return await reader.ReadAsync(cancellationToken).ConfigureAwait(false) ? Map(reader) : null;
     }
 
     public IReadOnlyList<SupplyOrder> GetAll()
@@ -130,10 +143,15 @@ public sealed class SupplyOrderRepository : SqlServerRepository, ISupplyOrderRep
             Id = reader.GetInt32(reader.GetOrdinal("id")),
             SupplierId = reader.GetInt32(reader.GetOrdinal("supplier_id")),
             ManagerId = reader.GetInt32(reader.GetOrdinal("manager_id")),
-            Status = reader.GetString(reader.GetOrdinal("status")),
+            Status = NormalizeStatus(reader.GetString(reader.GetOrdinal("status"))),
             OrderDate = ReadDateTime(reader, "order_date"),
             ExpectedDeliveryDate = ReadNullableDateTime(reader, "expected_delivery_date"),
             Notes = reader.GetString(reader.GetOrdinal("notes"))
         };
     }
+    private static string NormalizeStatus(string value) => value.ToLowerInvariant() switch
+    {
+        "draft" => "Draft", "ordered" => "Ordered", "shipped" => "Shipped",
+        "delivered" => "Delivered", "cancelled" => "Cancelled", _ => value
+    };
 }

@@ -1,0 +1,3 @@
+@model TradingCompany.DTO.Models.AccountProfile
+@{ViewData["Title"]=T["Profile"];}
+<section class="panel narrow"><h1>@T["Profile"]</h1><dl class="details"><dt>@T["Login"]</dt><dd>@Model.Login</dd><dt>@T["FullName"]</dt><dd>@Model.FullName</dd><dt>@T["Email"]</dt><dd>@Model.Email</dd><dt>@T["Role"]</dt><dd>@T[Model.Role]</dd></dl><a class="btn btn-primary" asp-action="ChangePassword">@T["ChangePassword"]</a></section>

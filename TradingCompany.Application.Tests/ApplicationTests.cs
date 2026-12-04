@@ -144,7 +144,7 @@ public class ViewModelTests
         var auth = new Mock<IAuthService>(); var vm = new LoginViewModel(auth.Object);
         Assert.That(vm.LoginCommand.CanExecute(null), Is.False);
         vm.Username = "manager1"; vm.Password = "bad";
-        auth.Setup(a => a.Login("manager1", "bad")).Throws(new BusinessRuleException("Неправильний пароль"));
+        auth.Setup(a => a.TryLogin("manager1", "bad")).Returns(new LoginAttempt(false, "Неправильний пароль"));
         await vm.LoginCommand.ExecuteAsync(); Assert.That(vm.Message, Is.EqualTo("Неправильний пароль")); Assert.That(vm.IsBusy, Is.False);
     }
     [Test] public async Task Main_LoadsDataAndGuardsCommands()

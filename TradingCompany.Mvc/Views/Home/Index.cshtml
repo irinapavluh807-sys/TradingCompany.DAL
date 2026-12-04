@@ -1,0 +1,6 @@
+@{ViewData["Title"]=T["Home"];}
+<section class="hero"><div><div class="eyebrow">TRADING COMPANY</div><h1>@T["WarehouseManagement"]</h1><p>@T["HomeDescription"]</p><div class="actions">
+@if(User.IsInRole(AppRoles.Manager)){<a class="btn btn-primary" asp-controller="Orders" asp-action="Create">@T["NewOrder"]</a><a class="btn btn-outline-primary" asp-controller="Orders" asp-action="Index">@T["MyOrders"]</a>}
+else{<a class="btn btn-primary" asp-controller="Catalog" asp-action="Index">@T["BrowseCatalog"]</a><a class="btn btn-outline-primary" asp-controller="Account" asp-action="Login">@T["SignIn"]</a>}
+</div></div><div class="hero-card"><h2>@T["YourWorkspace"]</h2><p>@T["RoleDescription"]</p><dl><dt>@T["Manager"]</dt><dd>@T["ManagerDescription"]</dd><dt>@T["Viewer"]</dt><dd>@T["ViewerDescription"]</dd></dl></div></section>
+@if(Context.RequestServices.GetRequiredService<IWebHostEnvironment>().IsDevelopment()){<section class="panel"><h2>@T["DemoAccounts"]</h2><p><strong>@T["Manager"]:</strong> <code>manager1 / Manager123!</code> &nbsp; <strong>@T["Viewer"]:</strong> <code>viewer / Viewer123!</code></p><p class="muted">@T["DemoHint"]</p></section>}

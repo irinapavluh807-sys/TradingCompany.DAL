@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.Name">
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>@ViewData["Title"] · Trading Company</title><link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" /><link rel="stylesheet" href="~/css/site.css" asp-append-version="true" /></head>
+<body>
+<header class="site-header"><div class="container header-inner"><a class="brand" asp-controller="Home" asp-action="Index">TRADING COMPANY<span>@T["Workspace"]</span></a>
+<nav aria-label="@T["Navigation"]"><a asp-controller="Catalog" asp-action="Index">@T["Catalog"]</a>
+@if(User.IsInRole(AppRoles.Manager)){<a asp-controller="Inventory" asp-action="Index">@T["Inventory"]</a><a asp-controller="Orders" asp-action="Index">@T["Orders"]</a>}
+<a asp-controller="Home" asp-action="About">@T["About"]</a>
+@if(User.Identity?.IsAuthenticated==true){<a asp-controller="Account" asp-action="Profile">@User.Identity.Name</a><form asp-controller="Account" asp-action="Logout" method="post"><button class="nav-button">@T["SignOut"]</button></form>}
+else{<a asp-controller="Account" asp-action="Login">@T["SignIn"]</a><a asp-controller="Account" asp-action="Register">@T["Register"]</a>}
+</nav>
+<div class="language-switch">@foreach(var culture in AppCultures.Supported){<form asp-controller="Home" asp-action="SetLanguage" method="post"><input type="hidden" name="culture" value="@culture" /><input type="hidden" name="returnUrl" value="@(Context.Request.Path+Context.Request.QueryString)" /><button aria-label="@culture" class="language @(System.Globalization.CultureInfo.CurrentUICulture.Name==culture?"active":"")">@(culture==AppCultures.Ukrainian?"УКР":"ENG")</button></form>}</div>
+</div></header>
+<main class="container main-content"><partial name="_StatusMessage" />@RenderBody()</main>
+<footer class="container footer">Trading Company · @T["WarehouseManagement"]</footer>
+<script src="~/lib/jquery/dist/jquery.min.js"></script><script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>@await RenderSectionAsync("Scripts",required:false)
+</body></html>

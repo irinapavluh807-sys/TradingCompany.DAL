@@ -1,0 +1,62 @@
+<Window x:Class="TradingCompany.WPF.OrderWorkspaceWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="{Binding Title}" Width="1080" Height="820" MinWidth="850" MinHeight="650" WindowStartupLocation="CenterOwner">
+    <DockPanel Margin="18">
+        <StackPanel DockPanel.Dock="Top">
+            <TextBlock Text="{Binding Title}" FontSize="25" FontWeight="Bold" Margin="4" />
+            <TextBlock Text="{Binding ManagerName, StringFormat=Менеджер: {0}}" Margin="4" />
+            <TextBlock Text="{Binding Editor.OrderDate, StringFormat=Створено: {0:dd.MM.yyyy}}" Margin="4" />
+            <TextBlock Text="{Binding StatusName, StringFormat=Статус: {0}}" FontWeight="SemiBold" Margin="4" />
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource NotificationTemplate}" />
+            <ProgressBar IsIndeterminate="True" Height="4" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+        </StackPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Редагувати замовлення" Command="{Binding EditCommand}" Visibility="{Binding CanStartEditing, Converter={StaticResource BoolToVisibility}}" />
+                <Button Content="Зберегти замовлення з товарами" Command="{Binding SaveCommand}" Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibility}}" />
+                <Button Content="Закрити" Command="{Binding CloseCommand}" />
+            </StackPanel>
+            <TextBlock Text="{Binding Total, StringFormat=Загальна сума: {0:N2} грн}" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" />
+        </DockPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <Grid><Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
+                    <StackPanel Margin="4">
+                        <TextBlock Text="Постачальник" />
+                        <ComboBox ItemsSource="{Binding Suppliers}" SelectedItem="{Binding Editor.Supplier}" ItemTemplate="{StaticResource NamedEntityTemplate}" IsEnabled="{Binding CanSelectSupplier}" />
+                        <TextBlock Text="{Binding SupplierContact}" TextWrapping="Wrap" Margin="4,8" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="4">
+                        <TextBlock Text="Дата доставки (дд.мм.рррр)" />
+                        <TextBlock Text="{Binding Editor.ExpectedDateText}" Margin="4,12" Visibility="{Binding IsViewing, Converter={StaticResource BoolToVisibility}}" />
+                        <TextBox Text="{Binding Editor.ExpectedDateText, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEdit}" Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibility}}" />
+                    </StackPanel>
+                </Grid>
+                <TextBlock Text="Примітки" Margin="8,4" />
+                <TextBlock Text="{Binding Editor.Notes}" TextWrapping="Wrap" Margin="8" Visibility="{Binding IsViewing, Converter={StaticResource BoolToVisibility}}" />
+                <TextBox Text="{Binding Editor.Notes, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" AcceptsReturn="True" Height="65" IsEnabled="{Binding CanEdit}" Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibility}}" />
+                <GroupBox Header="Додати товар" IsEnabled="{Binding CanEditLines}" Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibility}}">
+                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="130" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <StackPanel><TextBlock Text="Товар обраного постачальника" /><ComboBox ItemsSource="{Binding Products}" SelectedItem="{Binding ItemEditor.Product}" ItemTemplate="{StaticResource NamedEntityTemplate}" /></StackPanel>
+                        <StackPanel Grid.Column="1"><TextBlock Text="Кількість" /><TextBox Text="{Binding ItemEditor.Quantity, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+                        <Button Grid.Column="2" Content="Додати до списку" Command="{Binding AddLineCommand}" VerticalAlignment="Center" />
+                    </Grid>
+                </GroupBox>
+                <TextBlock Text="{Binding LinesHint}" Margin="8,12" TextWrapping="Wrap" />
+                <DataGrid ItemsSource="{Binding Lines}" SelectedItem="{Binding SelectedLine}" Height="260">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Артикул" Binding="{Binding Sku}" Width="120" />
+                        <DataGridTextColumn Header="Товар" Binding="{Binding Name}" Width="*" />
+                        <DataGridTemplateColumn Header="Кількість" Width="145"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                            <Grid>
+                                <TextBlock Text="{Binding Quantity}" Margin="8,4" Visibility="{Binding DataContext.IsViewing, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}" />
+                                <TextBox Text="{Binding Quantity, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding DataContext.CanEditLines, RelativeSource={RelativeSource AncestorType=Window}}" Visibility="{Binding DataContext.IsEditing, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}" Margin="4,0" Padding="4" />
+                            </Grid>
+                        </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Ціна, грн" Binding="{Binding UnitPrice, StringFormat=N2}" Width="130" />
+                        <DataGridTextColumn Header="Сума, грн" Binding="{Binding Total, StringFormat=N2}" Width="140" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <Button Content="Прибрати обраний товар" Command="{Binding RemoveLineCommand}" HorizontalAlignment="Left" Visibility="{Binding IsEditing, Converter={StaticResource BoolToVisibility}}" />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

@@ -1,0 +1,3 @@
+@model OrderDetailsPageModel
+@{ViewData["Title"]=T["DeleteOrder"];}
+<h1>@T["DeleteOrder"] #@Model.Header.Id</h1><section class="panel"><div asp-validation-summary="All" class="validation-summary" role="alert"></div><p class="alert alert-warning">@T["DeleteConfirmation"]</p><partial name="_OrderDetails" model="Model" /><form asp-action="Delete" asp-route-id="@Model.Header.Id" method="post" class="actions"><button class="btn btn-danger">@T["ConfirmDelete"]</button><a class="btn btn-outline-primary" asp-action="Details" asp-route-id="@Model.Header.Id">@T["Cancel"]</a></form></section>

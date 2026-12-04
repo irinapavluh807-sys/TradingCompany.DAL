@@ -1,0 +1,4 @@
+@model OrderDetailsPageModel
+@{ViewData["Title"]=$"{T["OrderNumber"]} #{Model.Header.Id}";}
+<div class="page-heading"><h1>@ViewData["Title"]</h1><a class="btn btn-outline-primary" asp-action="Index">@T["Back"]</a></div><section class="panel"><partial name="_OrderDetails" model="Model" />
+<div class="actions">@if(Model.Header.Status is not ("Delivered" or "Cancelled")){<a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Header.Id">@T["Edit"]</a><a class="btn btn-outline-primary" asp-action="ChangeStatus" asp-route-id="@Model.Header.Id">@T["ChangeStatus"]</a>}@if(Model.Header.Status=="Draft"){<a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Header.Id">@T["Delete"]</a>}</div></section>

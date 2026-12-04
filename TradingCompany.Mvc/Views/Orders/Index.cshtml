@@ -1,0 +1,7 @@
+@model OrderIndexModel
+@{ViewData["Title"]=T["MyOrders"];}
+<div class="page-heading"><div><div class="eyebrow">@T["WarehouseManagement"]</div><h1>@T["MyOrders"]</h1></div><a class="btn btn-primary" asp-action="Create">@T["NewOrder"]</a></div>
+<form method="get" class="toolbar"><input asp-for="Search" placeholder="@T["SearchOrders"]" /><label class="check"><input asp-for="ActiveOnly" /> @T["ActiveOnly"]</label><button class="btn btn-primary">@T["Search"]</button></form><div asp-validation-summary="All" class="validation-summary"></div>
+<div class="table-wrap"><table><thead><tr><th>@T["OrderNumber"]</th><th>@T["Supplier"]</th><th>@T["Status"]</th><th>@T["Created"]</th><th>@T["DeliveryDate"]</th><th>@T["Actions"]</th></tr></thead><tbody>
+@foreach(var order in Model.Orders){<tr><td>#@order.Id</td><td>@order.SupplierName</td><td><span class="badge-status">@T[order.Status]</span></td><td>@order.OrderDate.ToString("d")</td><td>@order.ExpectedDeliveryDate?.ToString("d")</td><td class="actions"><a asp-action="Details" asp-route-id="@order.Id">@T["Details"]</a>@if(order.Status is not ("Delivered" or "Cancelled")){<a asp-action="Edit" asp-route-id="@order.Id">@T["Edit"]</a><a asp-action="ChangeStatus" asp-route-id="@order.Id">@T["ChangeStatus"]</a>}@if(order.Status=="Draft"){<a class="danger-link" asp-action="Delete" asp-route-id="@order.Id">@T["Delete"]</a>}</td></tr>}
+</tbody></table></div>@if(Model.Orders.Count==0){<p class="empty">@T["NoOrders"]</p>}

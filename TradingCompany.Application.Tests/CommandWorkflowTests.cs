@@ -77,4 +77,56 @@ public class CommandWorkflowTests
         Assert.Throws<BusinessRuleException>(() => service.DeleteOrder(1));
         orders.VerifyNoOtherCalls();
     }
+
+    [Test] public async Task DuplicateItem_ShowsActionableMessageWithoutCallingServiceAndKeepsInput()
+    {
+        vm.Editor.Supplier = supplier;
+        service.Setup(s => s.CreateOrder(1, It.IsAny<DateTime>(), "")).Returns(9);
+        await vm.SaveCommand.ExecuteAsync();
+        var product = vm.Products.Single();
+        vm.ItemEditor.Product = product;
+        vm.ItemEditor.Quantity = "7";
+        vm.Items.Add(new SupplyOrderItem { Id = 3, OrderId = 9, ProductId = product.Id, QuantityOrdered = 2 });
+        await vm.AddItemCommand.ExecuteAsync();
+        Assert.That(vm.IsError, Is.True);
+        Assert.That(vm.HasMessage, Is.True);
+        Assert.That(vm.Message, Does.Contain("уже є").And.Contain("Оберіть інший"));
+        Assert.That(vm.ItemEditor.Product, Is.SameAs(product));
+        Assert.That(vm.ItemEditor.Quantity, Is.EqualTo("7"));
+        Assert.That(vm.Items.Count, Is.EqualTo(1));
+        Assert.That(vm.IsBusy, Is.False);
+        service.Verify(s => s.AddItem(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never);
+        vm.DismissMessageCommand.Execute(null);
+        Assert.That(vm.HasMessage, Is.False);
+        Assert.That(vm.ItemEditor.Quantity, Is.EqualTo("7"));
+        vm.NewOrderCommand.Execute(null);
+        Assert.That(vm.IsError, Is.False);
+    }
+
+    [Test] public async Task Login_ExpectedFailureDoesNotThrowAndAllowsRetry()
+    {
+        var managers = new Mock<IWarehouseManagerRepository>();
+        managers.Setup(m => m.GetByUsername("manager1")).Returns(new WarehouseManager {
+            Id = 1, Username = "manager1", PasswordHash = PasswordHasher.Hash("Correct123!") });
+        var session = new UserSession();
+        var auth = new AuthService(managers.Object, session);
+        var vm = new LoginViewModel(auth) { Username = "manager1", Password = "wrong" };
+        var firstChanceErrors = new List<Exception>();
+        EventHandler<System.Runtime.ExceptionServices.FirstChanceExceptionEventArgs> handler = (_, e) => {
+            if (e.Exception is BusinessRuleException) firstChanceErrors.Add(e.Exception);
+        };
+        AppDomain.CurrentDomain.FirstChanceException += handler;
+        try { await vm.LoginCommand.ExecuteAsync(); }
+        finally { AppDomain.CurrentDomain.FirstChanceException -= handler; }
+        Assert.That(firstChanceErrors, Is.Empty);
+        Assert.That(vm.Message, Does.Contain("Неправильний логін або пароль"));
+        Assert.That(vm.IsError, Is.True);
+        Assert.That(vm.Password, Is.EqualTo("wrong"));
+        Assert.That(vm.LoginCommand.CanExecute(null), Is.True);
+        vm.Password = "Correct123!";
+        await vm.LoginCommand.ExecuteAsync();
+        Assert.That(session.Current?.ManagerId, Is.EqualTo(1));
+        Assert.That(vm.HasMessage, Is.False);
+        Assert.That(vm.Password, Is.Empty);
+    }
 }

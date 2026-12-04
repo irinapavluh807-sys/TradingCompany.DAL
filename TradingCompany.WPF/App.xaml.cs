@@ -30,10 +30,13 @@ public partial class App : Application
             registrations.AddSingleton<ISupplyOrderItemRepository, SupplyOrderItemRepository>();
             registrations.AddSingleton<IWarehouseStockRepository, WarehouseStockRepository>();
             registrations.AddSingleton<IUserSession, UserSession>();
+            registrations.AddSingleton<ICurrentUser>(sp => sp.GetRequiredService<IUserSession>());
             registrations.AddSingleton<IAuthService, AuthService>();
             registrations.AddSingleton<ManagerAccess>();
             registrations.AddTransient<ISupplyOrderService, SupplyOrderService>();
             registrations.AddTransient<IWarehouseService, WarehouseService>();
+            registrations.AddTransient<IOrderWorkflowRepository, OrderWorkflowRepository>();
+            registrations.AddTransient<IOrderWorkflowService, OrderWorkflowService>();
             registrations.AddSingleton<IDialogService, WpfDialogService>();
             registrations.AddTransient<LoginViewModel>(); registrations.AddTransient<MainViewModel>();
             services = registrations.BuildServiceProvider();
@@ -73,6 +76,19 @@ public partial class App : Application
         var vm = services!.GetRequiredService<MainViewModel>();
         var window = new MainWindow { DataContext = vm }; MainWindow = window;
         window.Loaded += async (_, _) => await vm.LoadCommand.ExecuteAsync();
+        void ShowOrder(int id)
+        {
+            var workspace = new OrderWorkspaceViewModel(services!.GetRequiredService<IOrderWorkflowService>(), services!.GetRequiredService<IDialogService>(), id, vm.UserName);
+            var dialog = new OrderWorkspaceWindow { Owner = window, DataContext = workspace };
+            dialog.ShowDialog();
+        }
+        vm.NewOrderRequested += async () => { ShowOrder(0); await vm.LoadCommand.ExecuteAsync(); };
+        vm.OrderDetailsRequested += async id => { ShowOrder(id); await vm.LoadCommand.ExecuteAsync(); };
+        vm.StatusChangeRequested += async order => {
+            var status = new OrderStatusViewModel(services!.GetRequiredService<IOrderWorkflowService>(), services!.GetRequiredService<IDialogService>(), order);
+            new OrderStatusWindow { Owner = window, DataContext = status }.ShowDialog();
+            await vm.LoadCommand.ExecuteAsync();
+        };
         window.Closing += (_, args) => { if (vm.IsBusy) args.Cancel = true; };
         vm.LoggedOut += () => { ShowLogin(); window.Close(); };
         window.Show();

@@ -2,7 +2,8 @@ using System.Security.Cryptography;
 using TradingCompany.DAL.Interfaces;
 namespace TradingCompany.BL;
 public sealed record UserIdentity(int ManagerId, string Name, string Role);
-public interface IUserSession { UserIdentity? Current { get; } void SignIn(UserIdentity user); void SignOut(); }
+public interface ICurrentUser { UserIdentity? Current { get; } }
+public interface IUserSession : ICurrentUser { void SignIn(UserIdentity user); void SignOut(); }
 public sealed class UserSession : IUserSession
 {
     public UserIdentity? Current { get; private set; }
@@ -29,22 +30,29 @@ public static class PasswordHasher
         } catch (FormatException) { return false; }
     }
 }
-public interface IAuthService { void Login(string username, string password); void Logout(); }
+public readonly record struct LoginAttempt(bool Succeeded, string? Error = null);
+public interface IAuthService { void Login(string username, string password); LoginAttempt TryLogin(string username, string password); void Logout(); }
 public sealed class AuthService(IWarehouseManagerRepository managers, IUserSession session) : IAuthService
 {
     public void Login(string username, string password)
     {
+        var result = TryLogin(username, password);
+        if (!result.Succeeded) throw new BusinessRuleException(result.Error!);
+    }
+    public LoginAttempt TryLogin(string username, string password)
+    {
         session.SignOut();
         if (string.IsNullOrWhiteSpace(username) || username.Length > 60 || string.IsNullOrEmpty(password) || password.Length > 128)
-            throw new BusinessRuleException("Введіть логін (до 60 символів) і пароль (до 128 символів).");
+            return new(false, "Введіть логін (до 60 символів) і пароль (до 128 символів).");
         var manager = managers.GetByUsername(username.Trim());
         if (manager is null || !PasswordHasher.Verify(password, manager.PasswordHash))
-            throw new BusinessRuleException("Неправильний логін або пароль.");
+            return new(false, "Неправильний логін або пароль. Перевірте введені дані та спробуйте ще раз.");
         session.SignIn(new(manager.Id, manager.FullName, "WarehouseManager"));
+        return new(true);
     }
     public void Logout() => session.SignOut();
 }
-public sealed class ManagerAccess(IUserSession session)
+public sealed class ManagerAccess(ICurrentUser session)
 {
     public int RequireManager()
     {

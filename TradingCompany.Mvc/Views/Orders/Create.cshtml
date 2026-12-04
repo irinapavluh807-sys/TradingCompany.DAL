@@ -1,0 +1,4 @@
+@model OrderEditModel
+@{ViewData["Title"]=T["NewOrder"];}
+<h1>@T["NewOrder"]</h1><section class="panel"><noscript><form asp-action="Create" method="get" class="toolbar"><label>@T["Supplier"]<select name="supplierId" asp-items="Model.Suppliers"></select></label><button class="btn btn-outline-primary">@T["LoadProducts"]</button></form></noscript><form asp-action="Create" method="post" id="order-form"><partial name="_OrderFields" model="Model" /></form></section>
+@section Scripts{<partial name="_ValidationScriptsPartial" /><script src="~/js/order-form.js" asp-append-version="true"></script>}
